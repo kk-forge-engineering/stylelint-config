@@ -25,10 +25,9 @@ run = "npm run lint:fix"
 description = "Lint the fixtures through the packed presets"
 run = "npm test"
 
-# test:ci runs the same test and writes no coverage, because the repo has no SonarQube project.
 [tasks."test:ci"]
 description = "test as CI runs it"
-run = "npm test"
+run = "npm run test:ci"
 
 # The Release workflow packs in a job apart from the checks. This install runs no dependency's scripts, so none of
 # them runs where the tarball is made.

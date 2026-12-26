@@ -1,7 +1,10 @@
 .panel {
   font: inherit;
   font-size: var(--fs-base);
-  font-weight: var(--fw-strong);
+  font-weight: var(
+    --font-weight-panel-heading-emphasis-large,
+    var(--font-weight-heading-strong-default)
+  );
   line-height: var(--lh-body);
   color: var(--text);
   background: light-dark(var(--paper), var(--ink));

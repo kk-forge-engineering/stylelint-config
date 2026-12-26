@@ -33,7 +33,8 @@
     "lint:oxlint:fix": "oxlint --fix",
     "lint:format": "oxfmt --check .",
     "lint:format:fix": "oxfmt .",
-    "test": "node --test test/configs.test.ts"
+    "test": "node --test test/configs.test.ts",
+    "test:ci": "node --test --test-isolation=none --experimental-test-coverage --test-coverage-include='**/@kk-forge/stylelint-config/*.js' --test-coverage-lines=80 --test-coverage-branches=80 test/configs.test.ts"
   },
   "dependencies": {
     "stylelint-config-standard": "^41.0.0"
