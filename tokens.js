@@ -1,10 +1,10 @@
 import customMedia from "./custom-media.js";
 
 /** A token, `var(--name)`, or a token with a token as its fallback, `var(--name, var(--other))`. */
-const tokenOrFallback = "/^var\\(--[a-z0-9-]+(, *var\\(--[a-z0-9-]+\\))?\\)$/";
+const tokenOrFallback = /^var\(\s*--[a-z0-9-]+\s*(,\s*var\(\s*--[a-z0-9-]+\s*\)\s*)?\)$/;
 
 /** Media features a theme or a layout must not ask: the color scheme and the window width. */
-const windowFeatures = ["prefers-color-scheme", "width", "min-width", "max-width"];
+const windowFeatures = [/^prefers-color-scheme$/i, /^((min|max)-)?width$/i];
 
 /** @type {import("stylelint").Config["rules"]} */
 const valueRules = {
@@ -66,6 +66,7 @@ const valueRules = {
     "oklab",
     "oklch",
     "color",
+    "device-cmyk",
   ],
 };
 

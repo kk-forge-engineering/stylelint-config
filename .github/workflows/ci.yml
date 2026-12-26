@@ -1,7 +1,6 @@
 name: CI
 on:
-  # A branch runs CI through its PR, once per push, and SonarQube analyses it as that PR. main runs it on its own
-  # push: SonarQube compares each PR with main's analysis.
+  # Limit push builds to main so each PR update runs CI only once.
   push:
     branches: [main]
   pull_request:
