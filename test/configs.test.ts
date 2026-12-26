@@ -37,7 +37,7 @@ symlinkSync(join(root, "node_modules", "stylelint"), join(consumer, "node_module
 process.chdir(consumer);
 
 /**
- * Returns the sorted rules that the presets report on the source, each once.
+ * Returns one rule name per warning, including repeats.
  * A parse error or an invalid option counts by its message text.
  */
 async function reported(
@@ -48,21 +48,23 @@ async function reported(
     config: { extends: presets.map((preset) => `@kk-forge/stylelint-config/${preset}`) },
     ...source,
   });
-  const rules = results.flatMap((result) => [
+  return results.flatMap((result) => [
     ...result.warnings.map((warning) => warning.rule),
     ...result.parseErrors.map((error) => error.text),
     ...result.invalidOptionWarnings.map((warning) => warning.text),
   ]);
+}
+
+/** Returns the distinct rules reported on a fixture in sorted order. */
+async function reportedRules(presets: string[], fixture: string): Promise<string[]> {
+  const files = fileURLToPath(new URL(`fixtures/${fixture}`, import.meta.url));
+  const rules = await reported(presets, { files });
   return [...new Set(rules)].toSorted((left, right) => left.localeCompare(right));
 }
 
-/** Returns the rules that the presets report on a fixture under `test/fixtures`. */
-const reportedRules = (presets: string[], fixture: string): Promise<string[]> =>
-  reported(presets, { files: fileURLToPath(new URL(`fixtures/${fixture}`, import.meta.url)) });
-
-/** Returns the rules that base and tokens report on CSS linted as a component file, not the tokens file. */
-const reportedOn = (code: string): Promise<string[]> =>
-  reported(["base", "tokens"], { code, codeFilename: join(consumer, "src", "panel.css") });
+/** Lints CSS with base and tokens under the consumer's src directory. */
+const reportedOn = (code: string, filename = "panel.css"): Promise<string[]> =>
+  reported(["base", "tokens"], { code, codeFilename: join(consumer, "src", filename) });
 
 await suite("presets", async () => {
   after(() => rmSync(consumer, { recursive: true, force: true }));
@@ -159,10 +161,7 @@ await suite("presets", async () => {
       const css = `@media ${media} {\n  .panel {\n    color: var(--text);\n  }\n}\n`;
       assert.ok((await reportedOn(css)).includes("media-feature-name-disallowed-list"), media);
       // The tokens file is exempt from the value rules only: a second palette would be written exactly there.
-      const inTokens = await reported(["base", "tokens"], {
-        code: css,
-        codeFilename: join(consumer, "src", "tokens.css"),
-      });
+      const inTokens = await reportedOn(css, "tokens.css");
       assert.ok(inTokens.includes("media-feature-name-disallowed-list"), `${media} in tokens.css`);
     }
     // A banned query named once in @custom-media would otherwise reach @media (--name) unseen.
@@ -183,12 +182,10 @@ await suite("presets", async () => {
       "@custom-media --narrow /* phone */ (max-width: 600px);\n",
       "@custom-media --narrow (min-width: 1px) and (prefers-color-scheme: dark);\n",
     ]) {
-      const { results } = await stylelint.lint({
-        config: { extends: ["@kk-forge/stylelint-config/tokens"] },
+      const rules = await reported(["tokens"], {
         code: css,
         codeFilename: join(consumer, "src", "panel.css"),
       });
-      const rules = results.flatMap((result) => result.warnings.map((warning) => warning.rule));
       assert.deepEqual(rules, ["kk-forge/custom-media-feature-name-disallowed-list"], css);
     }
     // A disable comment with its reason silences the plugin as it does a built-in rule.
