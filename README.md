@@ -29,4 +29,4 @@ A package lists `base` first and adds `css-modules` or `tailwind` when its CSS u
 
 ## Release
 
-Use a separate PR to main for `version` and `CHANGELOG.md`. CI publishes to npm on `production` approval.
+Use a separate PR to main for `version` and `CHANGELOG.md`: move the `[Unreleased]` entries to `## [X.Y.Z] - YYYY-MM-DD`. CI publishes to npm on `production` approval.
